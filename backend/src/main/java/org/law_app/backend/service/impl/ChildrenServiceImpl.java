@@ -213,12 +213,11 @@ public class ChildrenServiceImpl implements ChildrenService {
                     .title(c.getTitle())
                     .href(c.getHref())
                     .description(c.getDescription())
-                    // DB lưu tên file; ghép URL MinIO đầy đủ như các endpoint public
-                    .image(
-                        c.getImage() != null && !c.getImage().startsWith("http")
-                            ? minioService.generateFileUrl(
-                                minioConfig.getImagesBucket(), c.getImage())
-                            : c.getImage())
+                    // DB lưu tên file (MinIO) hoặc đường dẫn asset tĩnh sẵn có (vd seed
+                    // /assets/images/...). Chỉ ghép URL MinIO khi KHÔNG phải URL đầy đủ và
+                    // KHÔNG phải đường dẫn tuyệt đối sẵn có — thiếu nhánh "/" từng làm các
+                    // dịch vụ còn ảnh mặc định từ seed ra URL hỏng dạng .../images//assets/...
+                    .image(resolveImageUrl(c.getImage()))
                     .build())
         .toList();
   }

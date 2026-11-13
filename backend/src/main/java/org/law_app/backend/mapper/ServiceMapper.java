@@ -42,12 +42,22 @@ public abstract class ServiceMapper {
         .id(services.getId())
         .title(services.getTitle())
         .href(services.getHref())
-        .image(
-            services.getImage() != null
-                ? minioService.generateFileUrl(imagesBucket, services.getImage())
-                : null)
+        .image(resolveImageUrl(services.getImage()))
         .description(services.getDescription())
         .build();
+  }
+
+  /**
+   * DB lưu tên file MinIO, hoặc một đường dẫn asset tĩnh sẵn có (vd seed /assets/images/...), hoặc
+   * đã là URL đầy đủ. Chỉ ghép URL MinIO khi KHÔNG phải hai trường hợp sau — thiếu điều kiện này
+   * từng làm dịch vụ còn ảnh mặc định từ seed ra URL hỏng dạng
+   * https://minio.../images//assets/images/....
+   */
+  private String resolveImageUrl(String image) {
+    if (image == null || image.isBlank() || image.startsWith("http") || image.startsWith("/")) {
+      return image;
+    }
+    return minioService.generateFileUrl(imagesBucket, image);
   }
 
   public ChildrenServices toChildrenServices(ServiceRequest serviceRequest) {
