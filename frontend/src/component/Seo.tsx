@@ -9,7 +9,7 @@ interface SeoProps {
   image?: string;
   /** og:type — "website" (mặc định) hoặc "article" cho trang tin. */
   type?: 'website' | 'article';
-  /** URL canonical. Mặc định = origin + pathname hiện tại. */
+  /** URL canonical. Mặc định = https://luatpoip.com + pathname hiện tại. */
   canonical?: string;
   /** Đặt true cho trang không muốn Google index (vd trang 404). */
   noindex?: boolean;
@@ -18,11 +18,21 @@ interface SeoProps {
 const SITE_NAME = 'Luật Poip Legal';
 const DEFAULT_IMAGE = 'https://luatpoip.com/assets/images/og-logo.png';
 
+/**
+ * Tên miền chính thức cho canonical và og:url. KHÔNG lấy window.location.origin: trang còn được
+ * mở qua www.luatpoip.com, và bản chụp sẵn (scripts/prerender.js) chạy trên http://127.0.0.1:4173
+ * — lấy origin thực thì canonical của /ve-chung-toi, /lien-he, /chinh-sach-bao-mat đưa cho Google
+ * là địa chỉ 127.0.0.1, còn bản www thì tự nhận mình là bản gốc, sinh trang trùng lặp.
+ */
+const CANONICAL_ORIGIN = 'https://luatpoip.com';
+
 function currentUrl(): string {
   if (typeof window !== 'undefined' && window.location) {
-    return window.location.origin + window.location.pathname;
+    // Bỏ dấu "/" cuối để /dich-vu/ và /dich-vu cùng một canonical (trang chủ giữ "/").
+    const path = window.location.pathname.replace(/\/+$/, '') || '/';
+    return CANONICAL_ORIGIN + path;
   }
-  return 'https://luatpoip.com';
+  return CANONICAL_ORIGIN + '/';
 }
 
 export function Seo({ title, description, keywords, image, type, canonical, noindex }: SeoProps) {

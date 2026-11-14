@@ -1,5 +1,6 @@
 package org.law_app.backend.controller;
 
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -34,22 +35,16 @@ public class ServiceOgController {
   ChildrenServiceRepository childrenServiceRepository;
 
   @GetMapping(value = "/service/{slug}", produces = MediaType.TEXT_HTML_VALUE + ";charset=UTF-8")
-  public String serviceOg(@PathVariable String slug) {
+  public String serviceOg(@PathVariable String slug, HttpServletResponse response) {
     String href = "/" + slug;
     String url = CrawlerHtml.SITE + href;
     ServicePageResponse page;
     try {
       page = childrenService.getServicePage(href);
     } catch (Exception e) {
-      // Không phải trang dịch vụ: vẫn trả trang hợp lệ có điều hướng, tránh ngõ cụt cho bot.
-      return CrawlerHtml.head(
-              "Luật POIP Legal",
-              "Dịch vụ sở hữu trí tuệ và pháp lý doanh nghiệp.",
-              OgController.DEFAULT_IMAGE,
-              url,
-              "website")
-          + CrawlerHtml.nav(serviceLinks())
-          + CrawlerHtml.footer();
+      // Không phải trang dịch vụ: trả 404 thật (xem CrawlerHtml.notFound), vẫn kèm điều hướng.
+      response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+      return CrawlerHtml.notFound(serviceLinks());
     }
 
     // H1 phải khớp CHÍNH XÁC những gì người dùng thấy. ServicePageView render

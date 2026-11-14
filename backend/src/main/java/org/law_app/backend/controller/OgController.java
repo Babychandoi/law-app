@@ -1,5 +1,6 @@
 package org.law_app.backend.controller;
 
+import jakarta.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
 import java.util.List;
 import lombok.AccessLevel;
@@ -38,21 +39,15 @@ public class OgController {
   static final String DEFAULT_IMAGE = CrawlerHtml.SITE + "/assets/images/og-logo.png";
 
   @GetMapping(value = "/news/{slug}", produces = MediaType.TEXT_HTML_VALUE + ";charset=UTF-8")
-  public String newsOg(@PathVariable String slug) {
+  public String newsOg(@PathVariable String slug, HttpServletResponse response) {
     String url = CrawlerHtml.SITE + "/tin-tuc/" + slug;
     NewsResponse n;
     try {
       n = newsService.getNewsById(slug);
     } catch (Exception e) {
-      // Không tìm thấy bài: vẫn trả trang hợp lệ có điều hướng để bot không đi vào ngõ cụt.
-      return CrawlerHtml.head(
-              "Luật POIP Legal — Tư vấn sở hữu trí tuệ & pháp lý doanh nghiệp",
-              "Tư vấn và đăng ký nhãn hiệu, bản quyền, kiểu dáng, giấy phép doanh nghiệp.",
-              DEFAULT_IMAGE,
-              url,
-              "website")
-          + CrawlerHtml.nav(serviceLinks())
-          + CrawlerHtml.footer();
+      // Không tìm thấy bài: trả 404 thật (xem CrawlerHtml.notFound), vẫn kèm điều hướng.
+      response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+      return CrawlerHtml.notFound(serviceLinks());
     }
 
     String title = n.getTitle() != null ? n.getTitle() : "Luật POIP Legal";

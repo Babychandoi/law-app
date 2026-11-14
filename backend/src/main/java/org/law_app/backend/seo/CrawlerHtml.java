@@ -126,6 +126,27 @@ public final class CrawlerHtml {
   }
 
   /**
+   * Trang "không tìm thấy" cho bot. Controller PHẢI đặt mã trạng thái 404 khi dùng trang này.
+   *
+   * <p>Trước đây URL không tồn tại vẫn trả 200 kèm trang điều hướng "để bot không vào ngõ cụt". Hậu
+   * quả: Google coi mọi đường dẫn gõ bừa là trang thật, báo "Soft 404" và trang trùng lặp trong
+   * Search Console, sửa đi sửa lại vẫn báo. Trả 404 thật + noindex, vẫn giữ khối điều hướng để bot
+   * còn đường đi tiếp. Không đặt canonical: URL này không có bản gốc nào.
+   */
+  public static String notFound(List<String[]> serviceLinks) {
+    return "<!doctype html>\n<html lang=\"vi\"><head>\n"
+        + "<meta charset=\"utf-8\">\n"
+        + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+        + "<title>Không tìm thấy trang — Luật POIP Legal</title>\n"
+        + "<meta name=\"robots\" content=\"noindex\">\n"
+        + "</head><body>\n"
+        + "<h1>Không tìm thấy trang</h1>\n"
+        + "<p>Trang bạn tìm không tồn tại hoặc đã được di chuyển.</p>\n"
+        + nav(serviceLinks)
+        + footer();
+  }
+
+  /**
    * Khối điều hướng đặt cuối mỗi trang cho bot.
    *
    * <p>Đây mới là thứ chữa gốc bệnh: HTML thô của SPA không có liên kết nào nên trình quét vào

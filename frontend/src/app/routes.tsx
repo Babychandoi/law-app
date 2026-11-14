@@ -46,6 +46,7 @@ const BundleList = lazy(() => import('../page/documents/BundleList'));
 const BundleEditor = lazy(() => import('../page/documents/BundleEditor'));
 const GenerateBundle = lazy(() => import('../page/documents/GenerateBundle'));
 const ClauseLibrary = lazy(() => import('../page/documents/ClauseLibrary'));
+const NotFound = lazy(() => import('../pages/NotFound'));
 
 function RouteFallback() {
   return (
@@ -76,6 +77,9 @@ export const publicRoutes: RouteObject = {
     // Đặt TRƯỚC ':slug' — nếu để sau, trang dịch vụ động sẽ nuốt mất /cam-on.
     { path: 'cam-on', element: withSuspense(<ThankYou />) },
     { path: ':slug', element: withSuspense(<DynamicServicePage />) },
+    // Mọi đường dẫn nhiều đoạn không khớp route nào (vd /a/b/c). Thiếu route này thì trang trắng
+    // trơn, và Google xếp vào "Soft 404" vì máy chủ trả 200 cho một trang không có nội dung.
+    { path: '*', element: withSuspense(<NotFound />) },
   ],
 };
 

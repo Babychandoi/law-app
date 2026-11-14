@@ -1,5 +1,6 @@
 package org.law_app.backend.controller;
 
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -42,18 +43,12 @@ public class LandingJobOgController {
    * cloaking.
    */
   @GetMapping(value = "/landing/{slug}", produces = MediaType.TEXT_HTML_VALUE + ";charset=UTF-8")
-  public String landing(@PathVariable String slug) {
+  public String landing(@PathVariable String slug, HttpServletResponse response) {
     String url = CrawlerHtml.SITE + "/lp/" + slug;
     LandingPageViewResponse view = landingPageService.getPublishedBySlug(slug).orElse(null);
     if (view == null) {
-      return CrawlerHtml.head(
-              "Không tìm thấy trang — Luật POIP Legal",
-              "",
-              OgController.DEFAULT_IMAGE,
-              url,
-              "website")
-          + CrawlerHtml.nav(serviceLinks())
-          + CrawlerHtml.footer();
+      response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+      return CrawlerHtml.notFound(serviceLinks());
     }
     LandingPageResponse lp = view.getLanding();
     ServicePageResponse page = view.getPage();
@@ -133,18 +128,12 @@ public class LandingJobOgController {
 
   /** Chi tiết một vị trí tuyển dụng. */
   @GetMapping(value = "/job/{id}", produces = MediaType.TEXT_HTML_VALUE + ";charset=UTF-8")
-  public String job(@PathVariable String id) {
+  public String job(@PathVariable String id, HttpServletResponse response) {
     String url = CrawlerHtml.SITE + "/tuyen-dung/vi-tri/" + id;
     Job j = jobRepository.findById(id).orElse(null);
     if (j == null) {
-      return CrawlerHtml.head(
-              "Không tìm thấy vị trí — Luật POIP Legal",
-              "",
-              OgController.DEFAULT_IMAGE,
-              url,
-              "website")
-          + CrawlerHtml.nav(serviceLinks())
-          + CrawlerHtml.footer();
+      response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+      return CrawlerHtml.notFound(serviceLinks());
     }
     StringBuilder b = new StringBuilder();
     b.append("<article>\n<h1>").append(CrawlerHtml.esc(j.getTitle())).append("</h1>\n");
