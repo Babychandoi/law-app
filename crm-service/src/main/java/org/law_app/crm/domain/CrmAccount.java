@@ -39,7 +39,7 @@ public class CrmAccount {
   @Column(length = 36)
   private String sourceLeadId;
 
-  @Column(name = "tags_json", length = 2000)
+  @Column(name = "tags_json", columnDefinition = "TEXT")
   private String tags;
 
   @Column(length = 255)
@@ -48,7 +48,7 @@ public class CrmAccount {
   @Column(length = 64)
   private String phone;
 
-  @Column(name = "care_statuses", length = 2000)
+  @Column(name = "care_statuses", columnDefinition = "TEXT")
   private String careStatuses;
 
   @Column(name = "customer_status", length = 120)
@@ -75,7 +75,7 @@ public class CrmAccount {
   @Column(length = 500)
   private String relatedUsers;
 
-  @Column(name = "service_groups", length = 2000)
+  @Column(name = "service_groups", columnDefinition = "TEXT")
   private String serviceGroups;
 
   @Column(length = 1000)
@@ -84,7 +84,7 @@ public class CrmAccount {
   @Column(name = "tax_code", length = 64)
   private String taxCode;
 
-  @Column(name = "industries_json", length = 2000)
+  @Column(name = "industries_json", columnDefinition = "TEXT")
   private String industries;
 
   @Column(length = 255)
@@ -107,7 +107,7 @@ public class CrmAccount {
 
   private LocalDate contactBirthDate;
 
-  @Column(length = 10000)
+  @Column(columnDefinition = "TEXT")
   private String demandDetail;
 
   @Column(length = 120)
@@ -116,7 +116,7 @@ public class CrmAccount {
   @Column(length = 120)
   private String billingDistrict;
 
-  @Column(length = 2000)
+  @Column(columnDefinition = "TEXT")
   private String billingAddress;
 
   @Column(length = 120)

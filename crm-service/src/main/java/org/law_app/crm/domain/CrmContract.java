@@ -56,7 +56,7 @@ public class CrmContract {
   @Column(length = 64)
   private String parentContractNumber;
 
-  @Column(length = 2000)
+  @Column(columnDefinition = "TEXT")
   private String goodsSummary;
 
   @Column(name = "booking_date")
@@ -164,7 +164,7 @@ public class CrmContract {
   @Column(length = 120)
   private String invoiceDistrict;
 
-  @Column(length = 2000)
+  @Column(columnDefinition = "TEXT")
   private String invoiceAddress;
 
   @Column(length = 64)
@@ -177,7 +177,7 @@ public class CrmContract {
 
   private boolean syncPriceAfterDiscount;
 
-  @Column(length = 10000)
+  @Column(columnDefinition = "TEXT")
   private String notes;
 
   @Column(length = 100)

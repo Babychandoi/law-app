@@ -71,7 +71,15 @@ describe('TemplateFieldEditor save and publish', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     service.listFolders.mockResolvedValue([]);
-    service.listTemplateVersions.mockResolvedValue([]);
+    service.listTemplateVersions.mockResolvedValue({
+      content: [],
+      page: 0,
+      size: 20,
+      totalElements: 0,
+      totalPages: 0,
+      first: true,
+      last: true,
+    });
   });
 
   it('gửi toàn bộ field trong publish nguyên tử khi server có revision', async () => {

@@ -38,7 +38,7 @@ public class CrmLead {
   @Column(name = "source_case_id", length = 36)
   private String sourceCaseId;
 
-  @Column(name = "tags_json", length = 2000)
+  @Column(name = "tags_json", columnDefinition = "TEXT")
   private String tags;
 
   @Column(length = 255)
@@ -59,7 +59,7 @@ public class CrmLead {
   @Column(length = 255)
   private String workEmail;
 
-  @Column(name = "service_groups", length = 2000)
+  @Column(name = "service_groups", columnDefinition = "TEXT")
   private String serviceGroups;
 
   @Column(length = 255)
@@ -83,7 +83,7 @@ public class CrmLead {
   @Column(name = "customer_status", length = 120)
   private String customerStatus;
 
-  @Column(length = 10000)
+  @Column(columnDefinition = "TEXT")
   private String demandDetail;
 
   @Column(length = 255)
@@ -112,7 +112,7 @@ public class CrmLead {
   @Column(length = 120)
   private String district;
 
-  @Column(length = 2000)
+  @Column(columnDefinition = "TEXT")
   private String address;
 
   private boolean shared;

@@ -36,7 +36,7 @@ public class CrmOpportunity {
   @Column(name = "code", length = 32, unique = true)
   private String code;
 
-  @Column(name = "tags_json", length = 2000)
+  @Column(name = "tags_json", columnDefinition = "TEXT")
   private String tags;
 
   @Column(length = 500)
@@ -62,10 +62,10 @@ public class CrmOpportunity {
 
   private LocalDate expectedCloseDate;
 
-  @Column(name = "opportunity_types", length = 2000)
+  @Column(name = "opportunity_types", columnDefinition = "TEXT")
   private String opportunityTypes;
 
-  @Column(name = "service_groups", length = 2000)
+  @Column(name = "service_groups", columnDefinition = "TEXT")
   private String serviceGroups;
 
   @Column(length = 120)
@@ -82,7 +82,7 @@ public class CrmOpportunity {
   @Column(length = 255)
   private String referrer;
 
-  @Column(length = 10000)
+  @Column(columnDefinition = "TEXT")
   private String notes;
 
   @Column(length = 36)
