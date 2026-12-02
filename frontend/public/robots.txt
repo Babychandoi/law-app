@@ -8,4 +8,20 @@ Disallow: /2025/luatpoip/he-thong
 Disallow: /2025/luatpoip/tai-lieu
 Disallow: /2025/luatpoip/_a11y
 
+# AI Search & Citation Crawlers
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
 Sitemap: https://luatpoip.com/sitemap.xml

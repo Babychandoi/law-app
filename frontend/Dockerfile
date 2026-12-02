@@ -28,6 +28,11 @@ RUN npm ci --legacy-peer-deps
 # so the prod build can never accidentally fall back to localhost.
 COPY . .
 
+# Cài Chromium để postbuild (scripts/prerender.js) chụp sẵn /ve-chung-toi, /lien-he, /chinh-sach-bao-mat
+# ngay trong build Docker. Stage runtime phía dưới vẫn chỉ là nginx:alpine + build/.
+RUN apk add --no-cache chromium nss freetype harfbuzz ca-certificates ttf-freefont
+ENV PRERENDER_CHROME=/usr/bin/chromium-browser
+
 # Build React (NODE_ENV=production -> CRA reads .env.production).
 # Cap V8 heap so the CRA/webpack build GCs instead of OOM-killing the builder on
 # low-RAM hosts (Docker Desktop ~4GB) — earlier builds hit "rpc EOF" from OOM.

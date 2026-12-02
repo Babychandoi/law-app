@@ -1,5 +1,6 @@
 package org.law_app.backend.controller;
 
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -44,9 +45,9 @@ public class ListingOgController {
     appendServices(b);
     appendLatestNews(b, 10);
     return CrawlerHtml.head(
-            "Luật POIP Legal — Tư vấn sở hữu trí tuệ & pháp lý doanh nghiệp",
-            "Tư vấn và thực hiện đăng ký nhãn hiệu, bản quyền, kiểu dáng công nghiệp, giấy phép"
-                + " doanh nghiệp.",
+            "Luật POIP Legal | Sở hữu trí tuệ & Pháp lý doanh nghiệp",
+            "Luật POIP Legal tư vấn và thực hiện đăng ký nhãn hiệu, bản quyền, kiểu dáng công"
+                + " nghiệp, giấy phép và pháp lý doanh nghiệp tại Việt Nam. Hotline 0947 600 064.",
             OgController.DEFAULT_IMAGE,
             CrawlerHtml.SITE + "/",
             "website")
@@ -61,11 +62,16 @@ public class ListingOgController {
     b.append("<h1>Dịch vụ của Luật POIP Legal</h1>\n");
     appendServices(b);
     return CrawlerHtml.head(
-            "Dịch vụ — Luật POIP Legal",
-            "Danh mục dịch vụ sở hữu trí tuệ, giấy phép và pháp lý doanh nghiệp.",
+            "Dịch vụ Sở hữu trí tuệ & Pháp lý | Luật POIP Legal",
+            "Danh mục dịch vụ Luật POIP Legal: đăng ký nhãn hiệu, bản quyền, kiểu dáng công"
+                + " nghiệp, sáng chế, mã số mã vạch và pháp lý doanh nghiệp trọn gói.",
             OgController.DEFAULT_IMAGE,
             CrawlerHtml.SITE + "/dich-vu",
-            "website")
+            "website",
+            CrawlerHtml.breadcrumbJsonLd(
+                List.of(
+                    new String[] {CrawlerHtml.SITE + "/", "Trang chủ"},
+                    new String[] {CrawlerHtml.SITE + "/dich-vu", "Dịch vụ"})))
         + b
         + CrawlerHtml.nav(serviceLinks())
         + CrawlerHtml.footer();
@@ -77,11 +83,16 @@ public class ListingOgController {
     b.append("<h1>Tin tức pháp lý</h1>\n");
     appendLatestNews(b, 50);
     return CrawlerHtml.head(
-            "Tin tức — Luật POIP Legal",
-            "Bài viết về sở hữu trí tuệ và pháp lý doanh nghiệp.",
+            "Tin tức Sở hữu trí tuệ & Pháp lý | Luật POIP Legal",
+            "Cập nhật kiến thức, quy định mới nhất về sở hữu trí tuệ, thương mại điện tử, nhãn"
+                + " hiệu, bản quyền và pháp lý doanh nghiệp từ Luật POIP Legal.",
             OgController.DEFAULT_IMAGE,
             CrawlerHtml.SITE + "/tin-tuc",
-            "website")
+            "website",
+            CrawlerHtml.breadcrumbJsonLd(
+                List.of(
+                    new String[] {CrawlerHtml.SITE + "/", "Trang chủ"},
+                    new String[] {CrawlerHtml.SITE + "/tin-tuc", "Tin tức"})))
         + b
         + CrawlerHtml.nav(serviceLinks())
         + CrawlerHtml.footer();
@@ -99,7 +110,7 @@ public class ListingOgController {
   @GetMapping(
       value = "/service-group/{slug}",
       produces = MediaType.TEXT_HTML_VALUE + ";charset=UTF-8")
-  public String serviceGroup(@PathVariable String slug) {
+  public String serviceGroup(@PathVariable String slug, HttpServletResponse response) {
     String href = "/" + slug;
     String url = CrawlerHtml.SITE + href;
     Services group =
@@ -108,14 +119,8 @@ public class ListingOgController {
             .findFirst()
             .orElse(null);
     if (group == null) {
-      return CrawlerHtml.head(
-              "Không tìm thấy trang — Luật POIP Legal",
-              "",
-              OgController.DEFAULT_IMAGE,
-              url,
-              "website")
-          + CrawlerHtml.nav(serviceLinks())
-          + CrawlerHtml.footer();
+      response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+      return CrawlerHtml.notFound(serviceLinks());
     }
 
     String title = group.getTitle() == null ? "Dịch vụ" : group.getTitle();
@@ -130,12 +135,17 @@ public class ListingOgController {
                 + " từ Luật Poip Legal."
             : "Chọn dịch vụ phù hợp để xem quy trình, hồ sơ cần chuẩn bị và bước tư vấn tiếp theo.";
     String seoTitle =
-        laDichVuKhac ? "Dịch Vụ Khác - Luật Poip Legal" : title + " - Luật Poip Legal";
+        laDichVuKhac
+            ? "Dịch vụ Pháp lý khác | Luật POIP Legal"
+            : CrawlerHtml.clampText(title + " | Luật POIP Legal", 62);
     String seoDesc =
         laDichVuKhac
             ? "Luật Poip Legal cung cấp các dịch vụ pháp lý khác ngoài sở hữu trí tuệ. Chúng tôi hỗ"
                 + " trợ tư vấn miễn phí về các vấn đề pháp lý đa dạng."
-            : "Các dịch vụ " + title + " tại Luật Poip Legal";
+            : "Danh mục "
+                + title
+                + " tại Luật POIP Legal — tư vấn điều kiện, hồ sơ, quy trình thực hiện và đồng"
+                + " hành pháp lý trọn gói. Hotline 0947 600 064.";
 
     StringBuilder b = new StringBuilder();
     // /dich-vu-khac có HeroService phía trên ServiceDirectory, tức là trên trang thật đang có HAI
@@ -164,7 +174,16 @@ public class ListingOgController {
       b.append("<h2>Chưa có dịch vụ nào</h2>\n<p>Vui lòng quay lại sau.</p>\n");
     }
 
-    return CrawlerHtml.head(seoTitle, seoDesc, OgController.DEFAULT_IMAGE, url, "website")
+    return CrawlerHtml.head(
+            seoTitle,
+            seoDesc,
+            OgController.DEFAULT_IMAGE,
+            url,
+            "website",
+            CrawlerHtml.breadcrumbJsonLd(
+                List.of(
+                    new String[] {CrawlerHtml.SITE + "/", "Trang chủ"},
+                    new String[] {url, heading})))
         + b
         + CrawlerHtml.nav(serviceLinks())
         + CrawlerHtml.footer();

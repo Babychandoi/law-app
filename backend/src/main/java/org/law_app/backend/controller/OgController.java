@@ -62,17 +62,44 @@ public class OgController {
     if (n.getAuthor() != null && !n.getAuthor().isBlank()) {
       body.append("<p>Tác giả: ").append(CrawlerHtml.esc(n.getAuthor())).append("</p>\n");
     }
-    if (n.getCreatedAt() != null) {
-      String d = new SimpleDateFormat("yyyy-MM-dd").format(n.getCreatedAt());
-      body.append("<p><time datetime=\"").append(d).append("\">").append(d).append("</time></p>\n");
+    String dateIso =
+        n.getCreatedAt() != null
+            ? new SimpleDateFormat("yyyy-MM-dd").format(n.getCreatedAt())
+            : null;
+    if (dateIso != null) {
+      body.append("<p><time datetime=\"").append(dateIso).append("\">").append(dateIso).append("</time></p>\n");
     }
     // Thân bài: rút thành văn bản thuần rồi bọc lại từng đoạn.
-    for (String p : CrawlerHtml.htmlToParagraphs(n.getFullContent())) {
+    List<String> paragraphs = CrawlerHtml.htmlToParagraphs(n.getFullContent());
+    for (String p : paragraphs) {
       body.append("<p>").append(CrawlerHtml.esc(p)).append("</p>\n");
     }
     body.append("</article>\n");
 
-    return CrawlerHtml.head(title + " — Luật POIP Legal", desc, image, url, "article")
+    String rawDesc = desc;
+    if (rawDesc.length() < 60 && !paragraphs.isEmpty()) {
+      rawDesc = (rawDesc.isBlank() ? "" : rawDesc + " — ") + paragraphs.get(0);
+    }
+    if (rawDesc.isBlank()) {
+      rawDesc = title;
+    }
+    String metaDesc = CrawlerHtml.clampText(rawDesc, 155);
+    String withBrand = title + " | POIP Legal";
+    String seoTitle =
+        withBrand.length() <= 65 ? withBrand : CrawlerHtml.clampText(title, 60);
+
+    return CrawlerHtml.head(
+            seoTitle,
+            metaDesc,
+            image,
+            url,
+            "article",
+            CrawlerHtml.articleJsonLd(title, metaDesc, url, image, n.getAuthor(), dateIso),
+            CrawlerHtml.breadcrumbJsonLd(
+                List.of(
+                    new String[] {CrawlerHtml.SITE + "/", "Trang chủ"},
+                    new String[] {CrawlerHtml.SITE + "/tin-tuc", "Tin tức"},
+                    new String[] {url, title})))
         + body
         + CrawlerHtml.nav(serviceLinks())
         + CrawlerHtml.footer();

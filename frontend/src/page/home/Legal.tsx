@@ -29,7 +29,7 @@ const services = [
   {
     title: 'Sáng chế, giải pháp hữu ích',
     description: 'Bảo hộ giải pháp kỹ thuật, quy trình và sản phẩm có tính mới.',
-    href: '/bao-ho-sang-che-giai-phap-huu-ich',
+    href: '/dang-ky-sang-che',
     icon: Lightbulb,
     group: 'Bảo hộ tài sản trí tuệ',
   },
@@ -57,7 +57,7 @@ const services = [
   {
     title: 'Doanh nghiệp khoa học công nghệ',
     description: 'Tư vấn điều kiện và hồ sơ xin giấy chứng nhận phù hợp.',
-    href: '/giay-phep-doanh-nghiep-khoa-hoc-cong-nghe',
+    href: '/doanh-nghiep-khoa-hoc-cong-nghe',
     icon: Scale,
     group: 'Pháp lý vận hành doanh nghiệp',
   },

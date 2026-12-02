@@ -24,6 +24,11 @@ không cần chạy JavaScript.
 - [Tư vấn soạn thảo hợp đồng](https://luatpoip.com/tu-van-soan-thao-hop-dong): Soạn thảo và rà soát hợp đồng, phát hiện điều khoản bất lợi trước khi ký.
 - [Thông báo nền tảng thương mại điện tử](https://luatpoip.com/thong-bao-nen-tang-thuong-mai-dien-tu): Thông báo và đăng ký website, ứng dụng thương mại điện tử với cơ quan quản lý.
 - [Thành lập doanh nghiệp, hộ kinh doanh](https://luatpoip.com/thanh-lap-doanh-nghiep-ho-kinh-doanh): Tư vấn loại hình, soạn hồ sơ và thực hiện thủ tục thành lập.
+- [Đăng ký sáng chế](https://luatpoip.com/dang-ky-sang-che): Tư vấn khả năng bảo hộ, soạn mô tả và nộp đơn đăng ký sáng chế, giải pháp hữu ích.
+- [Gia hạn, chuyển nhượng văn bằng](https://luatpoip.com/gia-han-chuyen-nhuong-van-bang): Gia hạn hiệu lực, sửa đổi và chuyển nhượng quyền sở hữu văn bằng bảo hộ.
+- [Doanh nghiệp khoa học công nghệ](https://luatpoip.com/doanh-nghiep-khoa-hoc-cong-nghe): Tư vấn điều kiện, lập hồ sơ xin cấp giấy chứng nhận doanh nghiệp khoa học và công nghệ.
+- [Tư vấn pháp lý doanh nghiệp](https://luatpoip.com/tu-van-phap-ly-doanh-nghiep): Đồng hành pháp lý thường xuyên về quản trị nội bộ, lao động và tuân thủ giấy phép.
+- [Đăng ký sàn thương mại điện tử](https://luatpoip.com/dang-ky-san-thuong-mai-dien-tu): Tư vấn điều kiện và thực hiện thủ tục đăng ký sàn giao dịch thương mại điện tử với Bộ Công Thương.
 
 ## Trang chính
 

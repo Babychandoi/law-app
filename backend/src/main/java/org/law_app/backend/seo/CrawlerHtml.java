@@ -79,50 +79,218 @@ public final class CrawlerHtml {
     return out.replaceAll("&#(\\d{1,6});", "").replaceAll("&[a-zA-Z]{2,10};", "");
   }
 
+  /** Escape ký tự đặc biệt cho chuỗi JSON (và tránh </script> phá vỡ thẻ JSON-LD). */
+  public static String jsonEsc(String s) {
+    if (s == null) return "";
+    StringBuilder sb = new StringBuilder(s.length() + 16);
+    for (int i = 0; i < s.length(); i++) {
+      char c = s.charAt(i);
+      switch (c) {
+        case '\\' -> sb.append("\\\\");
+        case '"' -> sb.append("\\\"");
+        case '\n' -> sb.append("\\n");
+        case '\r' -> sb.append("\\r");
+        case '\t' -> sb.append("\\t");
+        case '\b' -> sb.append("\\b");
+        case '\f' -> sb.append("\\f");
+        default -> {
+          if (c < 0x20) {
+            sb.append(String.format("\\u%04x", (int) c));
+          } else {
+            sb.append(c);
+          }
+        }
+      }
+    }
+    return sb.toString().replace("</", "<\\/");
+  }
+
+  /** Rút gọn văn bản thuần theo ranh giới từ để giữ meta description / title gọn trên SERP. */
+  public static String clampText(String text, int maxLen) {
+    if (text == null) return "";
+    String normalized = text.replaceAll("\\s+", " ").trim();
+    if (maxLen <= 0 || normalized.length() <= maxLen) return normalized;
+    if (maxLen <= 1) return normalized.substring(0, maxLen);
+    int limit = maxLen - 1;
+    int cut = normalized.lastIndexOf(' ', limit);
+    if (cut < maxLen / 2) {
+      cut = limit;
+    }
+    return normalized.substring(0, cut).trim() + "…";
+  }
+
+  /** JSON-LD LegalService chuẩn của Luật POIP Legal (đồng bộ với index.html & Footer). */
+  public static String legalServiceJsonLd() {
+    return "{\n"
+        + "  \"@context\": \"https://schema.org\",\n"
+        + "  \"@type\": \"LegalService\",\n"
+        + "  \"@id\": \"" + SITE + "/#organization\",\n"
+        + "  \"url\": \"" + SITE + "\",\n"
+        + "  \"name\": \"Luật POIP Legal\",\n"
+        + "  \"legalName\": \"CÔNG TY TNHH POIP LEGAL\",\n"
+        + "  \"alternateName\": \"POIP LEGAL\",\n"
+        + "  \"logo\": \"" + SITE + "/assets/images/og-logo.png\",\n"
+        + "  \"image\": \"" + SITE + "/assets/images/og-logo.png\",\n"
+        + "  \"telephone\": \"+84947600064\",\n"
+        + "  \"email\": \"luatpoip@gmail.com\",\n"
+        + "  \"taxID\": \"0111585280\",\n"
+        + "  \"address\": {\n"
+        + "    \"@type\": \"PostalAddress\",\n"
+        + "    \"streetAddress\": \"Số 70 Ngách 6, Ngõ 10 Tả Thanh Oai\",\n"
+        + "    \"addressLocality\": \"xã Đại Thanh\",\n"
+        + "    \"addressRegion\": \"Hà Nội\",\n"
+        + "    \"addressCountry\": \"VN\"\n"
+        + "  },\n"
+        + "  \"areaServed\": \"VN\",\n"
+        + "  \"sameAs\": [\n"
+        + "    \"https://www.facebook.com/profile.php?id=61577813197981\",\n"
+        + "    \"https://www.youtube.com/@PoipLaw\"\n"
+        + "  ]\n"
+        + "}";
+  }
+
+  public static String serviceJsonLd(String name, String description, String url, String image) {
+    String img = (image != null && !image.isBlank()) ? image : SITE + "/assets/images/og-logo.png";
+    return "{\n"
+        + "  \"@context\": \"https://schema.org\",\n"
+        + "  \"@type\": \"Service\",\n"
+        + "  \"name\": \"" + jsonEsc(name) + "\",\n"
+        + "  \"description\": \"" + jsonEsc(clampText(description, 300)) + "\",\n"
+        + "  \"url\": \"" + jsonEsc(url) + "\",\n"
+        + "  \"image\": \"" + jsonEsc(img) + "\",\n"
+        + "  \"provider\": {\"@id\": \"" + SITE + "/#organization\"},\n"
+        + "  \"areaServed\": \"VN\"\n"
+        + "}";
+  }
+
+  public static String articleJsonLd(
+      String headline,
+      String description,
+      String url,
+      String image,
+      String authorName,
+      String datePublished) {
+    String img = (image != null && !image.isBlank()) ? image : SITE + "/assets/images/og-logo.png";
+    String authorJson =
+        (authorName != null && !authorName.isBlank())
+            ? "{\"@type\": \"Person\", \"name\": \"" + jsonEsc(authorName) + "\"}"
+            : "{\"@id\": \"" + SITE + "/#organization\"}";
+    StringBuilder sb = new StringBuilder();
+    sb.append("{\n")
+        .append("  \"@context\": \"https://schema.org\",\n")
+        .append("  \"@type\": \"NewsArticle\",\n")
+        .append("  \"headline\": \"").append(jsonEsc(headline)).append("\",\n")
+        .append("  \"description\": \"").append(jsonEsc(clampText(description, 300))).append("\",\n")
+        .append("  \"url\": \"").append(jsonEsc(url)).append("\",\n")
+        .append("  \"mainEntityOfPage\": \"").append(jsonEsc(url)).append("\",\n")
+        .append("  \"image\": \"").append(jsonEsc(img)).append("\",\n");
+    if (datePublished != null && !datePublished.isBlank()) {
+      sb.append("  \"datePublished\": \"").append(jsonEsc(datePublished)).append("\",\n");
+    }
+    sb.append("  \"author\": ").append(authorJson).append(",\n")
+        .append("  \"publisher\": {\"@id\": \"").append(SITE).append("/#organization\"}\n")
+        .append("}");
+    return sb.toString();
+  }
+
+  public static String breadcrumbJsonLd(List<String[]> items) {
+    StringBuilder sb = new StringBuilder();
+    sb.append("{\n")
+        .append("  \"@context\": \"https://schema.org\",\n")
+        .append("  \"@type\": \"BreadcrumbList\",\n")
+        .append("  \"itemListElement\": [\n");
+    for (int i = 0; i < items.size(); i++) {
+      String[] item = items.get(i);
+      sb.append("    {\"@type\": \"ListItem\", \"position\": ")
+          .append(i + 1)
+          .append(", \"name\": \"")
+          .append(jsonEsc(item[1]))
+          .append("\", \"item\": \"")
+          .append(jsonEsc(item[0]))
+          .append("\"}");
+      if (i < items.size() - 1) sb.append(",");
+      sb.append("\n");
+    }
+    sb.append("  ]\n}");
+    return sb.toString();
+  }
+
+  public static String jobPostingJsonLd(
+      String title,
+      String description,
+      String url,
+      String datePosted,
+      String location,
+      String employmentType) {
+    String loc = (location != null && !location.isBlank()) ? location : "Hà Nội";
+    StringBuilder sb = new StringBuilder();
+    sb.append("{\n")
+        .append("  \"@context\": \"https://schema.org\",\n")
+        .append("  \"@type\": \"JobPosting\",\n")
+        .append("  \"title\": \"").append(jsonEsc(title)).append("\",\n")
+        .append("  \"description\": \"").append(jsonEsc(clampText(description, 500))).append("\",\n")
+        .append("  \"url\": \"").append(jsonEsc(url)).append("\",\n");
+    if (datePosted != null && !datePosted.isBlank()) {
+      sb.append("  \"datePosted\": \"").append(jsonEsc(datePosted)).append("\",\n");
+    }
+    if (employmentType != null && !employmentType.isBlank()) {
+      sb.append("  \"employmentType\": \"").append(jsonEsc(employmentType)).append("\",\n");
+    }
+    sb.append("  \"hiringOrganization\": {\"@id\": \"").append(SITE).append("/#organization\"},\n")
+        .append("  \"jobLocation\": {\n")
+        .append("    \"@type\": \"Place\",\n")
+        .append("    \"address\": {\n")
+        .append("      \"@type\": \"PostalAddress\",\n")
+        .append("      \"addressLocality\": \"").append(jsonEsc(loc)).append("\",\n")
+        .append("      \"addressCountry\": \"VN\"\n")
+        .append("    }\n")
+        .append("  }\n")
+        .append("}");
+    return sb.toString();
+  }
+
   /** Đầu tài liệu: thẻ meta, canonical, Open Graph, Twitter. */
   public static String head(String title, String desc, String image, String url, String ogType) {
+    return head(title, desc, image, url, ogType, new String[0]);
+  }
+
+  /** Đầu tài liệu kèm JSON-LD (LegalService mặc định + các block bổ sung theo từng loại trang). */
+  public static String head(
+      String title, String desc, String image, String url, String ogType, String... extraJsonLd) {
     String t = esc(title);
-    String d = esc(desc);
-    return "<!doctype html>\n<html lang=\"vi\"><head>\n"
-        + "<meta charset=\"utf-8\">\n"
-        + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
-        + "<title>"
-        + t
-        + "</title>\n"
-        + "<meta name=\"description\" content=\""
-        + d
-        + "\">\n"
-        + "<link rel=\"canonical\" href=\""
-        + esc(url)
-        + "\">\n"
-        + "<meta property=\"og:type\" content=\""
-        + esc(ogType)
-        + "\">\n"
-        + "<meta property=\"og:site_name\" content=\"Luật POIP Legal\">\n"
-        + "<meta property=\"og:locale\" content=\"vi_VN\">\n"
-        + "<meta property=\"og:title\" content=\""
-        + t
-        + "\">\n"
-        + "<meta property=\"og:description\" content=\""
-        + d
-        + "\">\n"
-        + "<meta property=\"og:image\" content=\""
-        + esc(image)
-        + "\">\n"
-        + "<meta property=\"og:url\" content=\""
-        + esc(url)
-        + "\">\n"
-        + "<meta name=\"twitter:card\" content=\"summary_large_image\">\n"
-        + "<meta name=\"twitter:title\" content=\""
-        + t
-        + "\">\n"
-        + "<meta name=\"twitter:description\" content=\""
-        + d
-        + "\">\n"
-        + "<meta name=\"twitter:image\" content=\""
-        + esc(image)
-        + "\">\n"
-        + "</head><body>\n";
+    String d = esc(clampText(desc, 160));
+    StringBuilder sb = new StringBuilder();
+    sb.append("<!doctype html>\n<html lang=\"vi\"><head>\n")
+        .append("<meta charset=\"utf-8\">\n")
+        .append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
+        .append("<title>").append(t).append("</title>\n")
+        .append("<meta name=\"description\" content=\"").append(d).append("\">\n")
+        .append("<link rel=\"canonical\" href=\"").append(esc(url)).append("\">\n")
+        .append("<meta property=\"og:type\" content=\"").append(esc(ogType)).append("\">\n")
+        .append("<meta property=\"og:site_name\" content=\"Luật POIP Legal\">\n")
+        .append("<meta property=\"og:locale\" content=\"vi_VN\">\n")
+        .append("<meta property=\"og:title\" content=\"").append(t).append("\">\n")
+        .append("<meta property=\"og:description\" content=\"").append(d).append("\">\n")
+        .append("<meta property=\"og:image\" content=\"").append(esc(image)).append("\">\n")
+        .append("<meta property=\"og:url\" content=\"").append(esc(url)).append("\">\n")
+        .append("<meta name=\"twitter:card\" content=\"summary_large_image\">\n")
+        .append("<meta name=\"twitter:title\" content=\"").append(t).append("\">\n")
+        .append("<meta name=\"twitter:description\" content=\"").append(d).append("\">\n")
+        .append("<meta name=\"twitter:image\" content=\"").append(esc(image)).append("\">\n")
+        .append("<script type=\"application/ld+json\">\n")
+        .append(legalServiceJsonLd())
+        .append("\n</script>\n");
+    if (extraJsonLd != null) {
+      for (String jsonLd : extraJsonLd) {
+        if (jsonLd != null && !jsonLd.isBlank()) {
+          sb.append("<script type=\"application/ld+json\">\n")
+              .append(jsonLd)
+              .append("\n</script>\n");
+        }
+      }
+    }
+    sb.append("</head><body>\n");
+    return sb.toString();
   }
 
   /**

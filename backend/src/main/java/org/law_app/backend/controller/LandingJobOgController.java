@@ -1,6 +1,8 @@
 package org.law_app.backend.controller;
 
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
+import java.text.SimpleDateFormat;
 import java.util.List;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -85,14 +87,27 @@ public class LandingJobOgController {
     b.append("</article>\n");
 
     String title = lp.getEyebrow() != null ? lp.getEyebrow() : lp.getServiceTitle();
+    String rawDesc =
+        heroDesc != null && !heroDesc.isBlank() ? heroDesc : lp.getServiceTitle();
+    String metaDesc = CrawlerHtml.clampText(rawDesc, 155);
+    String img =
+        page.getImage() != null && !page.getImage().isBlank()
+            ? page.getImage()
+            : OgController.DEFAULT_IMAGE;
+    String withBrand = title + " | Luật POIP Legal";
+    String seoTitle =
+        withBrand.length() <= 62 ? withBrand : CrawlerHtml.clampText(title, 60);
     return CrawlerHtml.head(
-            title + " | Luật POIP Legal",
-            heroDesc != null ? heroDesc : lp.getServiceTitle(),
-            page.getImage() != null && !page.getImage().isBlank()
-                ? page.getImage()
-                : OgController.DEFAULT_IMAGE,
+            seoTitle,
+            metaDesc,
+            img,
             url,
-            "website")
+            "website",
+            CrawlerHtml.serviceJsonLd(heroTitle, metaDesc, url, img),
+            CrawlerHtml.breadcrumbJsonLd(
+                List.of(
+                    new String[] {CrawlerHtml.SITE + "/", "Trang chủ"},
+                    new String[] {url, heroTitle})))
         + b
         + CrawlerHtml.nav(serviceLinks())
         + CrawlerHtml.footer();
@@ -116,11 +131,16 @@ public class LandingJobOgController {
     }
     b.append("</ul>\n");
     return CrawlerHtml.head(
-            "Tuyển dụng — Luật POIP Legal",
-            "Các vị trí đang tuyển tại Công ty TNHH POIP Legal.",
+            "Tuyển dụng Luật sư & Chuyên viên | Luật POIP Legal",
+            "Tuyển dụng luật sư, chuyên viên pháp lý và sở hữu trí tuệ tại Công ty TNHH POIP"
+                + " Legal (Hà Nội). Môi trường chuyên nghiệp, lộ trình rõ ràng.",
             OgController.DEFAULT_IMAGE,
             CrawlerHtml.SITE + "/tuyen-dung",
-            "website")
+            "website",
+            CrawlerHtml.breadcrumbJsonLd(
+                List.of(
+                    new String[] {CrawlerHtml.SITE + "/", "Trang chủ"},
+                    new String[] {CrawlerHtml.SITE + "/tuyen-dung", "Tuyển dụng"})))
         + b
         + CrawlerHtml.nav(serviceLinks())
         + CrawlerHtml.footer();
@@ -151,12 +171,30 @@ public class LandingJobOgController {
     b.append("<h2>Quyền lợi</h2>\n");
     appendHtml(b, j.getBenefits());
     b.append("</article>\n");
+    String datePosted =
+        j.getPostedDate() != null
+            ? new SimpleDateFormat("yyyy-MM-dd").format(j.getPostedDate())
+            : null;
+    List<String> descParas = CrawlerHtml.htmlToParagraphs(j.getDescription());
+    String jobSummary =
+        descParas.isEmpty()
+            ? j.getLocation() + " — " + j.getJobType()
+            : String.join(" ", descParas);
+    String metaDesc =
+        CrawlerHtml.clampText(j.getLocation() + " — " + j.getJobType() + ". " + jobSummary, 155);
     return CrawlerHtml.head(
-            j.getTitle() + " — Tuyển dụng — Luật POIP Legal",
-            j.getLocation() + " — " + j.getJobType(),
+            CrawlerHtml.clampText(j.getTitle() + " | Tuyển dụng Luật POIP Legal", 62),
+            metaDesc,
             OgController.DEFAULT_IMAGE,
             url,
-            "article")
+            "article",
+            CrawlerHtml.jobPostingJsonLd(
+                j.getTitle(), jobSummary, url, datePosted, j.getLocation(), j.getJobType()),
+            CrawlerHtml.breadcrumbJsonLd(
+                List.of(
+                    new String[] {CrawlerHtml.SITE + "/", "Trang chủ"},
+                    new String[] {CrawlerHtml.SITE + "/tuyen-dung", "Tuyển dụng"},
+                    new String[] {url, j.getTitle()})))
         + b
         + CrawlerHtml.nav(serviceLinks())
         + CrawlerHtml.footer();

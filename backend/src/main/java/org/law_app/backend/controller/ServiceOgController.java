@@ -111,7 +111,50 @@ public class ServiceOgController {
     }
     b.append("</article>\n");
 
-    return CrawlerHtml.head(title + " — Luật POIP Legal", desc, image, url, "website")
+    StringBuilder metaDescBuf = new StringBuilder(desc == null ? "" : desc.trim());
+    if (metaDescBuf.length() < 80
+        && page.getHero() != null
+        && page.getHero().getDescription() != null
+        && !page.getHero().getDescription().isBlank()
+        && !page.getHero().getDescription().trim().equals(metaDescBuf.toString())) {
+      if (!metaDescBuf.isEmpty()) metaDescBuf.append(" — ");
+      metaDescBuf.append(page.getHero().getDescription().trim());
+    }
+    if (metaDescBuf.length() < 80 && page.getSections() != null) {
+      for (ServiceSectionResponse s : page.getSections()) {
+        List<String> paras = CrawlerHtml.htmlToParagraphs(s.getContent());
+        if (!paras.isEmpty()) {
+          if (!metaDescBuf.isEmpty()) metaDescBuf.append(". ");
+          metaDescBuf.append(paras.get(0));
+          break;
+        }
+        if (s.getSubtitle() != null && !s.getSubtitle().isBlank()) {
+          if (!metaDescBuf.isEmpty()) metaDescBuf.append(". ");
+          metaDescBuf.append(s.getSubtitle().trim());
+          break;
+        }
+      }
+    }
+    if (metaDescBuf.length() < 80) {
+      metaDescBuf.append(". Tư vấn & thực hiện trọn gói tại Luật POIP Legal. Hotline 0947 600 064.");
+    }
+    String metaDesc = CrawlerHtml.clampText(metaDescBuf.toString(), 155);
+    String withBrand = title + " | Luật POIP Legal";
+    String seoTitle =
+        withBrand.length() <= 62 ? withBrand : CrawlerHtml.clampText(title, 60);
+
+    return CrawlerHtml.head(
+            seoTitle,
+            metaDesc,
+            image,
+            url,
+            "website",
+            CrawlerHtml.serviceJsonLd(title, metaDesc, url, image),
+            CrawlerHtml.breadcrumbJsonLd(
+                List.of(
+                    new String[] {CrawlerHtml.SITE + "/", "Trang chủ"},
+                    new String[] {CrawlerHtml.SITE + "/dich-vu", "Dịch vụ"},
+                    new String[] {url, title})))
         + b
         + CrawlerHtml.nav(serviceLinks())
         + CrawlerHtml.footer();

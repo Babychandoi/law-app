@@ -15,7 +15,7 @@ export default function PublicLayout() {
       </a>
       <ScrollToTop />
       <Header />
-      <main id="main-content" tabIndex={-1}>
+      <main id="main-content" tabIndex={-1} className="min-h-screen">
         <Outlet />
       </main>
       <ChatyWidget />

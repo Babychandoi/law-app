@@ -53,7 +53,7 @@ export const menuItems: ServiceResponse[] = [
       {
         id: 'service4',
         title: 'Bảo hộ sáng chế, giải pháp hữu ích',
-        href: '/bao-ho-sang-che-giai-phap-huu-ich',
+        href: '/dang-ky-sang-che',
       },
       {
         id: 'service5',
@@ -71,7 +71,7 @@ export const menuItems: ServiceResponse[] = [
       {
         id: 'service7',
         title: 'Doanh nghiệp khoa học công nghệ',
-        href: '/giay-phep-doanh-nghiep-khoa-hoc-cong-nghe',
+        href: '/doanh-nghiep-khoa-hoc-cong-nghe',
       },
       {
         id: 'service8',

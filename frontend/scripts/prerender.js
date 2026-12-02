@@ -95,6 +95,8 @@ function dumpDom(chrome, url, outFile) {
       chrome,
       [
         '--headless=new',
+        '--no-sandbox',
+        '--disable-dev-shm-usage',
         '--disable-gpu',
         '--hide-scrollbars',
         '--no-first-run',
@@ -191,6 +193,10 @@ async function main() {
     fs.rmSync(tmp, { force: true });
     html = keepLastHeadTag(html, /<title>[\s\S]*?<\/title>/g);
     html = keepLastHeadTag(html, /<meta\s+name="description"[^>]*>/g);
+    html = keepLastHeadTag(html, /<link\s+rel="canonical"[^>]*>/g);
+    html = keepLastHeadTag(html, /<meta\s+property="og:title"[^>]*>/g);
+    html = keepLastHeadTag(html, /<meta\s+property="og:description"[^>]*>/g);
+    html = keepLastHeadTag(html, /<meta\s+property="og:url"[^>]*>/g);
 
     const words = wordCount(html);
     const hasH1 = /<h1[\s>]/i.test(html);

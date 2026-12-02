@@ -1,0 +1,4 @@
+Contact: mailto:luatpoip@gmail.com
+Preferred-Languages: vi, en
+Canonical: https://luatpoip.com/.well-known/security.txt
+Expires: 2027-12-01T00:00:00.000Z

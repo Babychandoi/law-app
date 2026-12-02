@@ -93,19 +93,54 @@ class CrawlerHtmlTest {
   }
 
   @Test
-  @DisplayName("head sinh đủ canonical và thẻ Open Graph, có escape tiêu đề")
+  @DisplayName("head sinh đủ canonical, thẻ Open Graph và JSON-LD LegalService + block bổ sung")
   void headContainsCanonicalAndOgTags() {
+    String extra =
+        CrawlerHtml.serviceJsonLd(
+            "Đăng ký nhãn hiệu",
+            "Dịch vụ đăng ký bảo hộ nhãn hiệu",
+            "https://luatpoip.com/dang-ky-bao-ho-nhan-hieu",
+            null);
+    String crumb =
+        CrawlerHtml.breadcrumbJsonLd(
+            List.of(
+                new String[] {"https://luatpoip.com/", "Trang chủ"},
+                new String[] {"https://luatpoip.com/dich-vu", "Dịch vụ"}));
     String head =
         CrawlerHtml.head(
             "Tiêu đề \"có ngoặc\"",
             "Mô tả",
             "https://luatpoip.com/a.png",
             "https://luatpoip.com/x",
-            "article");
+            "article",
+            extra,
+            crumb);
 
     assertThat(head)
         .contains("<link rel=\"canonical\" href=\"https://luatpoip.com/x\">")
         .contains("og:type\" content=\"article\"")
-        .contains("&quot;có ngoặc&quot;");
+        .contains("&quot;có ngoặc&quot;")
+        .contains("application/ld+json")
+        .contains("\"taxID\": \"0111585280\"")
+        .contains("\"@type\": \"Service\"")
+        .contains("\"@type\": \"BreadcrumbList\"");
+  }
+
+  @Test
+  @DisplayName("jsonEsc chặn chuỗi </script> thoát khỏi script JSON-LD")
+  void jsonEscEscapesClosingTagAndQuotes() {
+    String escaped = CrawlerHtml.jsonEsc("abc \"xyz\" </script>");
+
+    assertThat(escaped).isEqualTo("abc \\\"xyz\\\" <\\/script>");
+  }
+
+  @Test
+  @DisplayName("clampText rút gọn ở ranh giới từ với dấu ba chấm và giữ nguyên chuỗi ngắn")
+  void clampTextTruncatesCleanly() {
+    assertThat(CrawlerHtml.clampText("  Ngắn   gọn  ", 50)).isEqualTo("Ngắn gọn");
+    String longText = "Đăng ký bảo hộ nhãn hiệu độc quyền tại Cục Sở hữu trí tuệ Việt Nam";
+    String clamped = CrawlerHtml.clampText(longText, 30);
+    assertThat(clamped.length()).isLessThanOrEqualTo(30);
+    assertThat(clamped).endsWith("…");
   }
 }

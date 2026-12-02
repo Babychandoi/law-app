@@ -1,14 +1,14 @@
 import { lazy, Suspense } from 'react';
 import type { ReactElement } from 'react';
 import { RouteObject, Navigate } from 'react-router-dom';
+import PublicLayout from './layouts/PublicLayout';
+import Home from '../page/home/Home';
 
-const PublicLayout = lazy(() => import('./layouts/PublicLayout'));
 const About = lazy(() => import('../page/aboutUs'));
 const PrivacyPolicy = lazy(() => import('../page/legal/PrivacyPolicy'));
 const AdminDashboard = lazy(() => import('../page/admin/home/sections/Dashboard'));
 const Contact = lazy(() => import('../page/contact'));
 const ThankYou = lazy(() => import('../pages/ThankYou'));
-const Home = lazy(() => import('../page/home/Home'));
 const Job = lazy(() => import('../page/recruitment/Job'));
 const Recruitment = lazy(() => import('../page/recruitment/recruitment'));
 const Service = lazy(() => import('../page/service'));
@@ -86,7 +86,7 @@ const ContractFormPage = lazy(retryImport(() => import('../pages/crm/ContractFor
 
 function RouteFallback() {
   return (
-    <div className="flex min-h-[40vh] items-center justify-center bg-white" role="status">
+    <div className="flex min-h-screen items-center justify-center bg-white" role="status">
       <span className="sr-only">Dang tai noi dung</span>
     </div>
   );
@@ -98,9 +98,9 @@ function withSuspense(element: ReactElement) {
 
 export const publicRoutes: RouteObject = {
   path: '/',
-  element: withSuspense(<PublicLayout />),
+  element: <PublicLayout />,
   children: [
-    { index: true, element: withSuspense(<Home />) },
+    { index: true, element: <Home /> },
     { path: 've-chung-toi', element: withSuspense(<About />) },
     { path: 'lien-he', element: withSuspense(<Contact />) },
     { path: 'tuyen-dung', element: withSuspense(<Recruitment />) },
